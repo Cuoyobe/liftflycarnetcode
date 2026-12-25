@@ -12,16 +12,31 @@ interface SupportContentProps {
     articles: KBArticle[];
 }
 
+function hasText(value: string) {
+    return value.trim() !== '' && value.trim().toLowerCase() !== 'none';
+}
+
+function DocumentHelp({ zh }: { zh: boolean }) {
+    return (
+        <div className="rounded-lg border border-outline-border bg-card-bg p-6 text-muted-gray">
+            <p>{zh ? '如需获取文档，请在邮件中注明文档名称和产品型号。'
+                : 'To request a document, email us with the document name and your aircraft model.'}</p>
+            <a className="mt-3 inline-block text-accent underline underline-offset-4" href="mailto:support@liftflycar.com">
+                support@liftflycar.com
+            </a>
+        </div>
+    );
+}
+
 /**
  * 支持页面内容组件 - 飞书知识库样式
  * 左侧目录树 + 右侧文档内容
  */
 export function SupportContent({ articles }: SupportContentProps): JSX.Element {
     const { t, locale } = useLocale();
-    const effectiveArticles = useMemo(() => {
-        const targetLocale = locale === 'zh' ? 'zh' : 'en';
-        return articles.filter(article => article.locale === targetLocale);
-    }, [articles, locale]);
+    const localized = useMemo(() => articles.filter(article => article.locale === locale), [articles, locale]);
+    // Keep the published document list accessible when only one language is available.
+    const effectiveArticles = localized.length ? localized : articles;
 
     const [selectedArticleId, setSelectedArticleId] = useState<string | null>(
         effectiveArticles.length > 0 ? effectiveArticles[0].id : null
@@ -56,7 +71,7 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
         Object.entries(categoryTree).forEach(([category, arts]) => {
             const matchedArticles = arts.filter(article =>
                 article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                article.summary.toLowerCase().includes(searchQuery.toLowerCase())
+                (hasText(article.summary) && article.summary.toLowerCase().includes(searchQuery.toLowerCase()))
             );
             if (matchedArticles.length > 0) {
                 filtered[category] = matchedArticles;
@@ -81,11 +96,12 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
     const selectedArticle = useMemo(() => {
         return effectiveArticles.find(a => a.id === selectedArticleId) ?? effectiveArticles[0] ?? null;
     }, [effectiveArticles, selectedArticleId]);
+    const content = selectedArticle?.content.filter(block => hasText(block.text)) ?? [];
 
     return (
         <div className="flex h-screen pt-20 bg-deep-space">
             {/* 左侧导航栏 - 在移动端隐藏 */}
-            <aside className="hidden md:block md:w-80 border-r border-outline-border bg-card-bg flex-col">
+            <aside className="hidden md:flex md:w-80 border-r border-outline-border bg-card-bg flex-col">
                 {/* 搜索框 */}
                 <div className="p-4 border-b border-outline-border">
                     <div className="relative">
@@ -121,7 +137,7 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                             </button>
 
                             {/* 分类下的文章列表 */}
-                            <AnimatePresence>
+                            <AnimatePresence initial={false}>
                                 {!collapsedCategories.has(category) && (
                                     <motion.div
                                         initial={{ height: 0, opacity: 0 }}
@@ -156,7 +172,16 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
 
             {/* 右侧内容区域 */}
             <main className="flex-1 overflow-y-auto">
-                <h1 className="sr-only">{locale === 'zh' ? '领飞特产品支持与知识库' : 'Aerolus support and knowledge base'}</h1>
+                <header className="max-w-4xl mx-auto px-6 md:px-12 pt-8">
+                    <h1 className="text-xl font-semibold text-soft-white">
+                        {locale === 'zh' ? '领飞特产品支持与知识库' : 'Aerolus support and knowledge base'}
+                    </h1>
+                    {!localized.length && articles.length > 0 && (
+                        <p className="mt-2 text-sm text-muted-gray">
+                            {locale === 'zh' ? '当前文档按发布时的原文显示。' : 'Documents are shown in their original language.'}
+                        </p>
+                    )}
+                </header>
                 {effectiveArticles.length > 1 && (
                     <div className="md:hidden px-6 pt-4">
                         <select
@@ -172,34 +197,33 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                     </div>
                 )}
                 {selectedArticle ? (
-                    <article className="max-w-4xl mx-auto px-12 py-8">
+                    <article className="max-w-4xl mx-auto px-6 md:px-12 py-8">
                         {/* 文章头部 */}
                         <div className="mb-8 pb-8 border-b border-outline-border">
                             <div className="flex items-center gap-2 text-sm text-muted-gray mb-4">
                                 <BookOpen className="w-4 h-4" />
                                 <span>{selectedArticle.category}</span>
                             </div>
-                            <h2 className="text-4xl font-bold text-soft-white mb-4">
+                            <h2 className="text-3xl md:text-4xl break-words font-bold text-soft-white mb-4">
                                 {selectedArticle.title}
                             </h2>
-                            <p className="text-muted-gray text-lg">
-                                {selectedArticle.summary}
-                            </p>
+                            {hasText(selectedArticle.summary) && (
+                                <p className="text-muted-gray text-lg">{selectedArticle.summary}</p>
+                            )}
                             <div className="mt-4 text-sm text-muted-gray">
                                 {t.nav.product === '产品' ? '最后更新' : 'Last updated'}:{' '}
                                 {new Date(selectedArticle.publishedAt).toLocaleDateString(
                                     t.nav.product === '产品' ? 'zh-CN' : 'en-US',
-                                    { year: 'numeric', month: 'long', day: 'numeric' }
+                                    { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }
                                 )}
                             </div>
                         </div>
 
-                        {/* 文章内容占位 */}
                         {/* Article Content */}
                         <div className="prose prose-invert max-w-none">
-                            {selectedArticle.content && selectedArticle.content.length > 0 ? (
+                            {content.length > 0 ? (
                                 <div className="space-y-4">
-                                    {selectedArticle.content.map((block, index) => {
+                                    {content.map((block, index) => {
                                         switch (block.type) {
                                             case 'heading_1':
                                                 return <h3 key={index} className="text-3xl font-bold text-soft-white mt-8 mb-4">{block.text}</h3>;
@@ -231,25 +255,13 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                                     })}
                                 </div>
                             ) : (
-                                <div className="bg-card-bg border border-outline-border rounded-lg p-8 text-center">
-                                    <BookOpen className="w-12 h-12 mx-auto mb-4 text-muted-gray" />
-                                    <p className="text-muted-gray mb-2">
-                                        {t.nav.product === '产品'
-                                            ? '文档内容为空或无法加载'
-                                            : 'No content available'}
-                                    </p>
-                                </div>
+                                <DocumentHelp zh={locale === 'zh'} />
                             )}
                         </div>
                     </article>
                 ) : (
-                    <div className="h-full flex items-center justify-center">
-                        <div className="text-center">
-                            <BookOpen className="w-16 h-16 mx-auto mb-4 text-muted-gray" />
-                            <p className="text-muted-gray text-lg">
-                                {t.nav.product === '产品' ? '暂无文档' : 'No documents available'}
-                            </p>
-                        </div>
+                    <div className="max-w-4xl mx-auto px-6 md:px-12 py-8">
+                        <DocumentHelp zh={locale === 'zh'} />
                     </div>
                 )}
             </main>
