@@ -1,0 +1,91 @@
+.specs {
+    background: #030303;
+    color: white;
+    scroll-margin-top: 5rem;
+}
+
+.frame {
+    max-width: min(2048px, max(1024px, 155svh));
+    margin-inline: auto;
+    container-type: inline-size;
+}
+
+.aircraft {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(black 76%, transparent 100%);
+}
+
+/* Keep the figures in the dark space below the nose, even as the image scales. */
+.metrics {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(76%, 1160px);
+    margin: -11% auto 0;
+    padding-bottom: clamp(36px, 4.4cqw, 90px);
+    text-align: center;
+}
+
+.metrics > div {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(8px, 0.9cqw, 16px);
+}
+
+.metrics > div + div::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12%;
+    height: 76%;
+    width: 1px;
+    background: rgb(255 255 255 / 25%);
+}
+
+.metrics dd {
+    font-size: clamp(28px, 4.1cqw, 72px);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+}
+
+.metrics dd span {
+    margin-inline-start: 0.38em;
+    font-size: clamp(12px, 1.35cqw, 22px);
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.metrics dt {
+    color: #c6c8cb;
+    font-size: clamp(13px, 1.2cqw, 19px);
+    line-height: 1.4;
+}
+
+.metrics:lang(zh) dt {
+    letter-spacing: 0.1em;
+}
+
+@media (min-width: 1024px) {
+    /* Blend the propeller tips into the side margins on wide displays. */
+    .frame { mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); }
+}
+
+@media (max-width: 1023px) {
+    .specs { scroll-margin-top: 4rem; }
+    .metrics { width: 88%; }
+}
+
+@media (max-width: 640px) {
+    .frame { padding-top: 16px; }
+    .metrics { width: 100%; margin-top: -7%; }
+    .metrics dd { font-size: clamp(23px, 7.2vw, 34px); }
+    .metrics dd span { margin-inline-start: 0.25em; }
+    .metrics dt { font-size: clamp(12px, 3.25vw, 14px); }
+}

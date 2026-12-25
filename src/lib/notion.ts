@@ -200,31 +200,18 @@ async function getPageContent(pageId: string): Promise<ArticleBlock[]> {
         for (const block of blocks.results) {
             if (!('type' in block)) continue;
 
-            const type = block.type;
-            let text = '';
-
-            // @ts-ignore
-            const richText = block[type]?.rich_text;
-            if (Array.isArray(richText)) {
-                text = getPlainText(richText);
+            let text: string;
+            switch (block.type) {
+                case 'paragraph': text = getPlainText(block.paragraph.rich_text); break;
+                case 'heading_1': text = getPlainText(block.heading_1.rich_text); break;
+                case 'heading_2': text = getPlainText(block.heading_2.rich_text); break;
+                case 'heading_3': text = getPlainText(block.heading_3.rich_text); break;
+                case 'bulleted_list_item': text = getPlainText(block.bulleted_list_item.rich_text); break;
+                case 'numbered_list_item': text = getPlainText(block.numbered_list_item.rich_text); break;
+                case 'quote': text = getPlainText(block.quote.rich_text); break;
+                default: continue;
             }
-
-            if (text) {
-                switch (type) {
-                    case 'paragraph':
-                    case 'heading_1':
-                    case 'heading_2':
-                    case 'heading_3':
-                    case 'bulleted_list_item':
-                    case 'numbered_list_item':
-                    case 'quote':
-                        parsedBlocks.push({
-                            type: type as ArticleBlock['type'],
-                            text,
-                        });
-                        break;
-                }
-            }
+            if (text) parsedBlocks.push({ type: block.type, text });
         }
 
         return parsedBlocks;
@@ -314,7 +301,7 @@ export async function getKBArticles(): Promise<KBArticle[]> {
     try {
         // First try Chinese schema
         response = await queryInfo(true);
-    } catch (error) {
+    } catch {
         // Fallback to English schema
         try {
             response = await queryInfo(false);

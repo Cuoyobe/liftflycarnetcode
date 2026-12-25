@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 interface GridCell {
@@ -24,7 +24,6 @@ export function InteractiveGrid({
 }: InteractiveGridProps): JSX.Element {
     const containerRef = useRef<HTMLDivElement>(null);
     const rafRef = useRef<number>();
-    const [cells, setCells] = useState<GridCell[]>([]);
     const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -43,8 +42,8 @@ export function InteractiveGrid({
     }, []);
 
     // Generate grid cells
-    useEffect(() => {
-        if (dimensions.width === 0 || dimensions.height === 0) return;
+    const cells = useMemo(() => {
+        if (dimensions.width === 0 || dimensions.height === 0) return [];
 
         const totalCellSize = cellSize + gap;
         const cols = Math.ceil(dimensions.width / totalCellSize) + 2;
@@ -62,7 +61,7 @@ export function InteractiveGrid({
                 });
             }
         }
-        setCells(newCells);
+        return newCells;
     }, [dimensions, cellSize, gap]);
 
     // Handle mouse move with RAF throttling

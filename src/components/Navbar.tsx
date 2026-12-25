@@ -7,7 +7,8 @@ import { Menu, X, Globe, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { useLocale } from '@/context/LocaleContext';
+import { rememberLocale, useLocale } from '@/context/LocaleContext';
+import { localPath } from '@/lib/paths';
 import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/cn';
 
@@ -22,31 +23,35 @@ import { cn } from '@/lib/cn';
  * - 移动端全屏菜单（通过 Portal 渲染到 body）
  */
 export function Navbar(): JSX.Element {
-    const { t, locale, toggleLocale } = useLocale();
+    const { t, locale, href } = useLocale();
     const { theme, toggleTheme } = useTheme();
-    const pathname = usePathname();
+    const currentPath = usePathname();
+    const pathname = locale === 'zh' ? currentPath.slice(3) || '/' : currentPath;
+    const language = locale === 'zh' ? 'en' : 'zh';
+    const languageUrl = localPath(pathname, language);
     const router = useRouter();
 
     // 状态管理
     const [isScrolled, setIsScrolled] = useState(false);      // 是否已滚动（用于背景变化）
-    const [isVisible, setIsVisible] = useState(true);         // 导航栏是否可见
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // 移动端菜单开关
-    const [mounted, setMounted] = useState(false);            // 客户端挂载状态（用于 Portal）
 
-    // 客户端挂载检测
+    // 切换到平铺导航时关闭手机菜单，避免隐藏的菜单继续锁定页面滚动。
     useEffect(() => {
-        setMounted(true);
-    }, []);
+        if (!isMobileMenuOpen) return;
 
-    // 移动端菜单打开时禁止页面滚动
-    useEffect(() => {
-        if (isMobileMenuOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
+        const desktop = window.matchMedia('(min-width: 720px)');
+        const closeMenu = () => setIsMobileMenuOpen(false);
+        if (desktop.matches) {
+            closeMenu();
+            return;
         }
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        desktop.addEventListener('change', closeMenu);
         return () => {
-            document.body.style.overflow = '';
+            desktop.removeEventListener('change', closeMenu);
+            document.body.style.overflow = previousOverflow;
         };
     }, [isMobileMenuOpen]);
 
@@ -56,6 +61,7 @@ export function Navbar(): JSX.Element {
             const currentScrollY = window.scrollY;
             setIsScrolled(currentScrollY > 20);
         };
+        handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
@@ -100,17 +106,17 @@ export function Navbar(): JSX.Element {
                 initial={{ y: 0, opacity: 1 }}
                 animate={{ y: 0, opacity: 1 }}
                 className={cn(
-                    'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
+                    'fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-md border-b border-outline-border',
                     isScrolled
-                        ? 'bg-deep-space/95 backdrop-blur-md border-b border-outline-border shadow-lg'
-                        : 'bg-deep-space/80 backdrop-blur-md border-b border-outline-border/50'
+                        ? 'bg-white/95 dark:bg-neutral-950/95 shadow-lg'
+                        : 'bg-white/80 dark:bg-neutral-950/90'
                 )}
             >
                 <div className="max-w-7xl mx-auto px-6 lg:px-8">
-                    <div className="relative z-50 flex items-center justify-between h-16 lg:h-20">
+                    <div className="relative z-50 flex items-center justify-between gap-4 whitespace-nowrap h-16 lg:h-20">
                         {/* Logo - Left */}
-                        <div className="flex items-center gap-12">
-                            <Link href="/" className="relative z-10 flex items-center gap-2" onClick={(e) => {
+                        <div className="flex items-center lg:flex-1">
+                            <Link href={href('/')} className="relative z-10 flex items-center gap-2" onClick={(e) => {
                                 if (pathname === '/') {
                                     e.preventDefault();
                                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -121,8 +127,8 @@ export function Navbar(): JSX.Element {
                                     alt="Aerolus Logo"
                                     width={120}
                                     height={40}
-                                    className="h-8 lg:h-10 w-auto object-contain transition-opacity hover:opacity-80"
-                                    priority
+                                    className="h-8 lg:h-10 w-auto object-contain brightness-50 dark:brightness-100 transition-opacity hover:opacity-80"
+                                    preload
                                 />
                                 {/* Logo 文字 - 中英文切换 */}
                                 <span className="text-lg lg:text-xl font-bold text-soft-white tracking-wide">
@@ -131,12 +137,13 @@ export function Navbar(): JSX.Element {
                             </Link>
                         </div>
 
-                        {/* Center Navigation - Absolute Center */}
-                        <div className="hidden 2xl:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+                        {/* 宽屏两侧等宽，窄窗口按内容宽度分配空间。 */}
+                        <div className="hidden min-[720px]:flex items-center gap-3 md:gap-4 lg:gap-6 xl:gap-8">
                             {navItems.map((item) => (
                                 <Link
                                     key={item.href}
-                                    href={item.href}
+                                    href={href(item.href)}
+                                    aria-current={isActiveLink(item.href) ? 'page' : undefined}
                                     onClick={(e) => {
                                         if (item.href.startsWith('/#')) {
                                             e.preventDefault();
@@ -160,35 +167,38 @@ export function Navbar(): JSX.Element {
                         </div>
 
                         {/* Right Buttons */}
-                        <div className="hidden 2xl:flex items-center gap-4">
+                        <div className="hidden min-[720px]:flex items-center justify-end gap-2 lg:gap-4 lg:flex-1">
                             {/* Discord Icon */}
-                            <a href="https://discord.gg/VhegnvM6AQ" target="_blank" rel="noopener noreferrer"
+                            <a href="https://discord.gg/VhegnvM6AQ" target="_blank" rel="noopener noreferrer" aria-label="Discord"
                                 className="text-muted-gray hover:text-soft-white transition-colors">
                                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z" /></svg>
                             </a>
 
                             {/* Preorder Button */}
-                            <Link href="/preorder">
-                                <motion.button
+                            <Link href={href('/preorder')}>
+                                <motion.span
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    className="px-6 py-2 text-xs font-bold tracking-widest uppercase bg-accent text-deep-space hover:bg-accent-dim transition-all duration-300"
+                                    className="block px-3 lg:px-6 py-2 text-xs font-bold tracking-widest uppercase bg-accent text-deep-space hover:bg-accent-dim transition-all duration-300"
                                 >
                                     {t.nav.preorder}
-                                </motion.button>
+                                </motion.span>
                             </Link>
 
                             {/* Language Switcher - 方形按钮 */}
-                            <button
-                                onClick={toggleLocale}
-                                className="px-4 py-2 text-xs font-bold tracking-widest uppercase bg-transparent border border-outline-border text-muted-gray hover:text-soft-white hover:border-accent transition-all duration-300"
+                            <a
+                                href={languageUrl}
+                                hrefLang={language === 'zh' ? 'zh-CN' : 'en'}
+                                onClick={() => rememberLocale(language)}
+                                className="px-2.5 lg:px-4 py-2 text-xs font-bold tracking-widest uppercase bg-transparent border border-outline-border text-muted-gray hover:text-soft-white hover:border-accent transition-all duration-300"
                             >
                                 {locale === 'zh' ? 'EN' : '中文'}
-                            </button>
+                            </a>
 
                             {/* Theme Toggle */}
                             <button
                                 onClick={toggleTheme}
+                                aria-label={locale === 'zh' ? '切换明暗模式' : 'Toggle theme'}
                                 className="w-10 h-10 flex items-center justify-center transition-all rounded-full border text-muted-gray hover:text-soft-white border-outline-border hover:border-accent"
                             >
                                 <AnimatePresence mode="wait" initial={false}>
@@ -221,9 +231,11 @@ export function Navbar(): JSX.Element {
                             </button>
                         </div>
 
-                        {/* Mobile Menu Button - shows until 2xl */}
+                        {/* Mobile Menu Button */}
                         <motion.button
-                            className="2xl:hidden p-2 text-muted-gray hover:text-white transition-colors"
+                            className="min-[720px]:hidden p-2 text-muted-gray hover:text-soft-white transition-colors"
+                            aria-label={locale === 'zh' ? '导航菜单' : 'Navigation menu'}
+                            aria-expanded={isMobileMenuOpen}
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                             whileTap={{ scale: 0.9 }}
                         >
@@ -238,7 +250,7 @@ export function Navbar(): JSX.Element {
             </motion.nav>
 
             {/* Mobile Menu Overlay - Rendered via Portal */}
-            {mounted && typeof window !== 'undefined' && createPortal(
+            {typeof document !== 'undefined' && createPortal(
                 <AnimatePresence>
                     {isMobileMenuOpen && (
                         <motion.div
@@ -246,22 +258,23 @@ export function Navbar(): JSX.Element {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="fixed inset-0 z-[9999] 2xl:hidden flex flex-col bg-deep-space overflow-y-auto"
+                            className="fixed inset-0 z-[9999] min-[720px]:hidden flex flex-col bg-deep-space overflow-y-auto"
                         >
                             {/* Mobile Menu Header - Logo & Close */}
                             <div className="flex items-center justify-between px-6 h-16 border-b border-outline-border bg-deep-space">
-                                <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
+                                <Link href={href('/')} onClick={() => setIsMobileMenuOpen(false)}>
                                     <Image
                                         src="/img/header.png"
                                         alt="Aerolus Logo"
                                         width={120}
                                         height={40}
-                                        className="h-8 w-auto object-contain"
-                                        priority
+                                        className="h-8 w-auto object-contain brightness-50 dark:brightness-100"
+                                        preload
                                     />
                                 </Link>
                                 <button
                                     onClick={() => setIsMobileMenuOpen(false)}
+                                    aria-label={locale === 'zh' ? '关闭菜单' : 'Close menu'}
                                     className="p-2 text-muted-gray hover:text-soft-white transition-colors"
                                 >
                                     <X className="w-6 h-6" />
@@ -278,14 +291,14 @@ export function Navbar(): JSX.Element {
                                         transition={{ delay: 0.1 + index * 0.1 }}
                                     >
                                         <a
-                                            href={item.href}
+                                            href={href(item.href)}
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 if (item.href.startsWith('/#')) {
                                                     scrollToSection(item.href);
                                                 } else {
                                                     setIsMobileMenuOpen(false);
-                                                    router.push(item.href);
+                                                    router.push(href(item.href));
                                                 }
                                             }}
                                             className={cn(
@@ -307,7 +320,7 @@ export function Navbar(): JSX.Element {
                                     className="pt-8 border-t border-outline-border flex flex-col gap-6"
                                 >
                                     <Link
-                                        href="/preorder"
+                                        href={href('/preorder')}
                                         onClick={() => setIsMobileMenuOpen(false)}
                                         className="block w-full"
                                     >
@@ -316,16 +329,15 @@ export function Navbar(): JSX.Element {
                                         </span>
                                     </Link>
 
-                                    <button
-                                        onClick={() => {
-                                            toggleLocale();
-                                            setIsMobileMenuOpen(false);
-                                        }}
+                                    <a
+                                        href={languageUrl}
+                                        hrefLang={language === 'zh' ? 'zh-CN' : 'en'}
+                                        onClick={() => rememberLocale(language)}
                                         className="flex items-center gap-3 text-lg font-medium text-muted-gray hover:text-soft-white transition-colors"
                                     >
                                         <Globe className="w-5 h-5" />
                                         <span>{t.nav.language}</span>
-                                    </button>
+                                    </a>
 
                                     <button
                                         onClick={() => {

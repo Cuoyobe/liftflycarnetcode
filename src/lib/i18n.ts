@@ -16,6 +16,13 @@ export interface Translations {
         cta: string;
         preorder: string;
     };
+    flightSpecs: {
+        sectionLabel: string;
+        imageAlt: string;
+        flightTime: { label: string; unit: string };
+        maxPayload: { label: string; unit: string };
+        maxSpeed: { label: string; unit: string };
+    };
     productIntro: {
         sectionLabel: string;
         categories: string[];
@@ -24,7 +31,11 @@ export interface Translations {
     scenarios: {
         sectionLabel: string;
         categories: string[];
-        data: { title: string; description: string }[];
+        data: {
+            id: 'rescue' | 'tourism' | 'entertainment' | 'sport' | 'transport' | 'patrol';
+            title: string;
+            description: string;
+        }[];
     };
     vision: {
         sectionLabel: string;
@@ -68,21 +79,9 @@ export interface Translations {
         privacy: string;
         terms: string;
         copyright: string;
+        companyName: string;
         rights: string;
         icp: string;
-    };
-    product: {
-        title: string;
-        subtitle: string;
-        specs: {
-            title: string;
-            items: { label: string; value: string }[];
-        };
-        advantages: {
-            title: string;
-            items: { title: string; description: string }[];
-        };
-        cta: string;
     };
     about: {
         title: string;
@@ -146,6 +145,13 @@ export const translations: Record<Locale, Translations> = {
             cta: '了解详情',
             preorder: '现在预订',
         },
+        flightSpecs: {
+            sectionLabel: '飞行参数',
+            imageAlt: '涡流-F1 飞行器正面视图',
+            flightTime: { label: '飞行续航', unit: '分钟' },
+            maxPayload: { label: '最大载重', unit: 'KG' },
+            maxSpeed: { label: '最大速度', unit: 'KM/H' },
+        },
         productIntro: {
             sectionLabel: '核心亮点',
             categories: ['轻量化', '安全', '易用'],
@@ -157,14 +163,14 @@ export const translations: Record<Locale, Translations> = {
         },
         scenarios: {
             sectionLabel: '应用场景',
-            categories: ['文旅', '娱乐', '竞技', '救援', '物流', '巡查'],
+            categories: ['救援', '文旅', '娱乐', '竞技', '物流', '巡查'],
             data: [
-                { title: '旅游观光', description: '低空飞行项目与旅游景区相结合，为游客提供旅游观摩的新视角。' },
-                { title: '个人娱乐', description: '超大视角的空中娱乐新体验，简单易上手的操作逻辑满足飞行梦想。' },
-                { title: '飞行竞技', description: '举办空中体育竞技项目，进行速度和技巧的比拼。' },
-                { title: '应急救援', description: '遭遇突发灾情或者事件时，以高机动和空中优势快速到达现场。' },
-                { title: '应急运输', description: '承担必要情况时的紧急小件运输，与时间赛跑。' },
-                { title: '低空巡查', description: '利用低空飞行的特性，对道路封闭或阻塞的区域进行巡查。' },
+                { id: 'rescue', title: '应急救援', description: '遭遇突发灾情或者事件时，以高机动和空中优势快速到达现场。' },
+                { id: 'tourism', title: '旅游观光', description: '低空飞行项目与旅游景区相结合，为游客提供旅游观摩的新视角。' },
+                { id: 'entertainment', title: '个人娱乐', description: '超大视角的空中娱乐新体验，简单易上手的操作逻辑满足飞行梦想。' },
+                { id: 'sport', title: '飞行竞技', description: '举办空中体育竞技项目，进行速度和技巧的比拼。' },
+                { id: 'transport', title: '应急运输', description: '承担必要情况时的紧急小件运输，与时间赛跑。' },
+                { id: 'patrol', title: '低空巡查', description: '利用低空飞行的特性，对道路封闭或阻塞的区域进行巡查。' },
             ],
         },
         vision: {
@@ -217,30 +223,9 @@ export const translations: Record<Locale, Translations> = {
             privacy: '隐私政策',
             terms: '使用条款',
             copyright: '版权所有',
+            companyName: '杭州领飞特科技有限公司',
             rights: '保留所有权利',
             icp: '▲',
-        },
-        product: {
-            title: '核心科技',
-            subtitle: '重新定义个人飞行',
-            specs: {
-                title: '技术参数',
-                items: [
-                    { label: '续航', value: '30 分钟' },
-                    { label: '航程', value: '30 公里' },
-                    { label: '极速', value: '80 km/h' },
-                    { label: '载重', value: '100 kg' },
-                ],
-            },
-            advantages: {
-                title: '产品优势',
-                items: [
-                    { title: '垂直起降', description: '无需跑道，随时随地起降。' },
-                    { title: '纯电驱动', description: '绿色环保，静音飞行。' },
-                    { title: '智能操控', description: '简易操作，智能辅助飞行。' },
-                ],
-            },
-            cta: '立即预订',
         },
         about: {
             title: '关于我们',
@@ -306,11 +291,18 @@ export const translations: Record<Locale, Translations> = {
             language: '中文',
         },
         hero: {
-            title: 'SimpleFly | FreeFly',
+            title: 'Fly easily, fly safely.',
             subtitle: 'Vortex-F1',
             description: 'An intelligent, ultra-light personal eVTOL designed for individual entertainment scenarios.',
             cta: 'Learn More',
             preorder: 'Preorder Now',
+        },
+        flightSpecs: {
+            sectionLabel: 'Flight Specifications',
+            imageAlt: 'Front view of the Vortex-F1 aircraft',
+            flightTime: { label: 'Flight Time', unit: 'min' },
+            maxPayload: { label: 'Max Payload', unit: 'kg' },
+            maxSpeed: { label: 'Max Speed', unit: 'km/h' },
         },
         productIntro: {
             sectionLabel: 'Key Features',
@@ -323,14 +315,14 @@ export const translations: Record<Locale, Translations> = {
         },
         scenarios: {
             sectionLabel: 'Applications',
-            categories: ['Tourism', 'Fun', 'Sport', 'Rescue', 'Logistics', 'Patrol'],
+            categories: ['Rescue', 'Tourism', 'Fun', 'Sport', 'Logistics', 'Patrol'],
             data: [
-                { title: 'Tourism & Sightseeing', description: 'Integrated with scenic tourist destinations, Vortex-F1 offers visitors a breathtaking aerial perspective on sightseeing.' },
-                { title: 'Personal Entertainment', description: 'Experience the thrill of flight like never before—expansive aerial views combined with simple, intuitive controls make your flying dreams come true.' },
-                { title: 'Aerial Sports & Competitions', description: 'Host thrilling air-sport events where pilots compete in speed, agility, and aerial skill.' },
-                { title: 'Emergency Rescue', description: 'Leverage high mobility and aerial access to rapidly reach disaster zones or incident sites during emergencies.' },
-                { title: 'Urgent Logistics', description: 'Perform time-critical delivery of small emergency payloads when every second counts.' },
-                { title: 'Low-Altitude Patrol', description: 'Conduct aerial inspections over road closures or blocked areas, utilizing the unique advantages of low-altitude flight.' },
+                { id: 'rescue', title: 'Emergency Rescue', description: 'Leverage high mobility and aerial access to rapidly reach disaster zones or incident sites during emergencies.' },
+                { id: 'tourism', title: 'Tourism & Sightseeing', description: 'Integrated with scenic tourist destinations, Vortex-F1 offers visitors a breathtaking aerial perspective on sightseeing.' },
+                { id: 'entertainment', title: 'Personal Entertainment', description: 'Experience the thrill of flight like never before—expansive aerial views combined with simple, intuitive controls make your flying dreams come true.' },
+                { id: 'sport', title: 'Aerial Sports & Competitions', description: 'Host thrilling air-sport events where pilots compete in speed, agility, and aerial skill.' },
+                { id: 'transport', title: 'Urgent Logistics', description: 'Perform time-critical delivery of small emergency payloads when every second counts.' },
+                { id: 'patrol', title: 'Low-Altitude Patrol', description: 'Conduct aerial inspections over road closures or blocked areas, utilizing the unique advantages of low-altitude flight.' },
             ],
         },
         vision: {
@@ -383,30 +375,9 @@ export const translations: Record<Locale, Translations> = {
             privacy: 'Privacy Policy',
             terms: 'Terms',
             copyright: 'Copyright',
+            companyName: 'HANGZHOU LIFT TECHNOLOGY co.,LTD',
             rights: 'All rights reserved',
             icp: '▲',
-        },
-        product: {
-            title: 'Core Tech',
-            subtitle: 'Redefining Personal Flight',
-            specs: {
-                title: 'Specs',
-                items: [
-                    { label: 'Endurance', value: '30 Minutes' },
-                    { label: 'Range', value: '30 km' },
-                    { label: 'Max Speed', value: '80 km/h' },
-                    { label: 'Payload', value: '100 kg' },
-                ],
-            },
-            advantages: {
-                title: 'Advantages',
-                items: [
-                    { title: 'VTOL', description: 'No runway needed, take off and land anywhere.' },
-                    { title: 'Electric Drive', description: 'Green, eco-friendly, and quiet flight.' },
-                    { title: 'Smart Control', description: 'Easy operation with intelligent flight assistance.' },
-                ],
-            },
-            cta: 'Preorder Now',
         },
         about: {
             title: 'About Us',

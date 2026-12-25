@@ -17,8 +17,7 @@ import { cn } from '@/lib/cn';
  * - 版权信息与 ICP 备案号（仅中文）
  */
 export function Footer(): JSX.Element {
-    const { t, locale } = useLocale();
-    const currentYear = new Date().getFullYear();
+    const { t, locale, href } = useLocale();
 
     // 站内导航链接配置
     const navLinks = [
@@ -46,7 +45,7 @@ export function Footer(): JSX.Element {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
                     {/* Brand & Subscribe */}
                     <div className="lg:col-span-1">
-                        <Link href="/" className="inline-block mb-6">
+                        <Link href={href('/')} className="inline-block mb-6">
                             <Image
                                 src="/img/footer.png"
                                 alt="Aerolus Logo"
@@ -57,7 +56,7 @@ export function Footer(): JSX.Element {
                         </Link>
 
                         {/* Preorder Button */}
-                        <Link href="/preorder" className="block">
+                        <Link href={href('/preorder')} className="block">
                             <motion.button
                                 className="px-8 py-3 text-sm font-medium bg-soft-white text-deep-space hover:bg-soft-white/90 transition-all w-auto rounded-sm"
                                 whileHover={{ scale: 1.02 }}
@@ -77,7 +76,7 @@ export function Footer(): JSX.Element {
                             {navLinks.map((link) => (
                                 <li key={link.href}>
                                     <Link
-                                        href={link.href}
+                                        href={href(link.href)}
                                         className="text-sm text-muted-gray hover:text-soft-white transition-colors"
                                     >
                                         {link.label}
@@ -127,7 +126,7 @@ export function Footer(): JSX.Element {
                         <ul className="space-y-3">
                             <li>
                                 <Link
-                                    href="/policy"
+                                    href={href('/policy')}
                                     className="text-sm text-muted-gray hover:text-soft-white transition-colors"
                                 >
                                     {t.footer.privacy}
@@ -135,7 +134,7 @@ export function Footer(): JSX.Element {
                             </li>
                             <li>
                                 <Link
-                                    href="/policy"
+                                    href={href('/policy')}
                                     className="text-sm text-muted-gray hover:text-soft-white transition-colors"
                                 >
                                     {t.footer.terms}
@@ -149,7 +148,8 @@ export function Footer(): JSX.Element {
                 <div className="mt-12 pt-8 border-t border-outline-border">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         <p className="text-xs text-muted-gray/70">
-                            {t.footer.copyright} {currentYear} liftflycar.com. {t.footer.rights}.
+                            {t.footer.copyright} 2027 liftflycar.com. {t.footer.rights}.
+                            <span className="block mt-1 text-center md:inline md:ml-3">{t.footer.companyName}</span>
                         </p>
                         {locale === 'zh' && t.footer.icp && (
                             <p className="text-xs text-muted-gray/70">

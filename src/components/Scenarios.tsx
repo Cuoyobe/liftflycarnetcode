@@ -14,7 +14,7 @@ export function Scenarios(): JSX.Element {
             id="scenarios"
             title={t.scenarios.data[0]?.title || ''}
             description={t.scenarios.data[0]?.description || ''}
-            backgroundImage="/img/home/scenario-tourism.webp"
+            backgroundImage={`/img/home/scenario-${t.scenarios.data[0].id}.webp`}
             sectionLabel={t.scenarios.sectionLabel}
             nextSectionId="vision"
             textAlignment="left"

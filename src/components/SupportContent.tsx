@@ -12,12 +12,6 @@ interface SupportContentProps {
     articles: KBArticle[];
 }
 
-interface CategoryNode {
-    name: string;
-    articles: KBArticle[];
-    isExpanded: boolean;
-}
-
 /**
  * 支持页面内容组件 - 飞书知识库样式
  * 左侧目录树 + 右侧文档内容
@@ -33,7 +27,7 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
         effectiveArticles.length > 0 ? effectiveArticles[0].id : null
     );
     const [searchQuery, setSearchQuery] = useState('');
-    const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+    const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
 
     // 按分类分组并排序
     const categoryTree = useMemo(() => {
@@ -74,25 +68,19 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
 
     // 切换分类展开/折叠
     const toggleCategory = (category: string) => {
-        const newExpanded = new Set(expandedCategories);
-        if (newExpanded.has(category)) {
-            newExpanded.delete(category);
+        const collapsed = new Set(collapsedCategories);
+        if (collapsed.has(category)) {
+            collapsed.delete(category);
         } else {
-            newExpanded.add(category);
+            collapsed.add(category);
         }
-        setExpandedCategories(newExpanded);
+        setCollapsedCategories(collapsed);
     };
 
     // 选中的文章
     const selectedArticle = useMemo(() => {
-        return articles.find(a => a.id === selectedArticleId) || articles[0] || null;
-    }, [articles, selectedArticleId]);
-
-    // 默认展开所有分类
-    useState(() => {
-        const allCategories = new Set(Object.keys(categoryTree));
-        setExpandedCategories(allCategories);
-    });
+        return effectiveArticles.find(a => a.id === selectedArticleId) ?? effectiveArticles[0] ?? null;
+    }, [effectiveArticles, selectedArticleId]);
 
     return (
         <div className="flex h-screen pt-20 bg-deep-space">
@@ -121,7 +109,7 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                                 onClick={() => toggleCategory(category)}
                                 className="w-full flex items-center gap-2 px-2 py-1.5 text-soft-white hover:bg-accent/10 rounded transition-colors group"
                             >
-                                {expandedCategories.has(category) ? (
+                                {!collapsedCategories.has(category) ? (
                                     <ChevronDown className="w-4 h-4 text-muted-gray group-hover:text-soft-white transition-colors" />
                                 ) : (
                                     <ChevronRight className="w-4 h-4 text-muted-gray group-hover:text-soft-white transition-colors" />
@@ -134,7 +122,7 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
 
                             {/* 分类下的文章列表 */}
                             <AnimatePresence>
-                                {expandedCategories.has(category) && (
+                                {!collapsedCategories.has(category) && (
                                     <motion.div
                                         initial={{ height: 0, opacity: 0 }}
                                         animate={{ height: 'auto', opacity: 1 }}
@@ -149,7 +137,7 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                                                     onClick={() => setSelectedArticleId(article.id)}
                                                     className={cn(
                                                         'w-full text-left px-3 py-2 rounded text-sm transition-all',
-                                                        selectedArticleId === article.id
+                                                        selectedArticle?.id === article.id
                                                             ? 'bg-accent/10 text-accent font-medium border-l-2 border-accent'
                                                             : 'text-muted-gray hover:text-soft-white hover:bg-white/5'
                                                     )}
@@ -168,6 +156,21 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
 
             {/* 右侧内容区域 */}
             <main className="flex-1 overflow-y-auto">
+                <h1 className="sr-only">{locale === 'zh' ? '领飞特产品支持与知识库' : 'Aerolus support and knowledge base'}</h1>
+                {effectiveArticles.length > 1 && (
+                    <div className="md:hidden px-6 pt-4">
+                        <select
+                            className="w-full rounded border border-outline-border bg-deep-space p-3 text-soft-white"
+                            aria-label={locale === 'zh' ? '选择支持文档' : 'Choose a support article'}
+                            value={selectedArticle?.id ?? ''}
+                            onChange={e => setSelectedArticleId(e.target.value)}
+                        >
+                            {effectiveArticles.map(article => (
+                                <option value={article.id} key={article.id}>{article.title}</option>
+                            ))}
+                        </select>
+                    </div>
+                )}
                 {selectedArticle ? (
                     <article className="max-w-4xl mx-auto px-12 py-8">
                         {/* 文章头部 */}
@@ -176,9 +179,9 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                                 <BookOpen className="w-4 h-4" />
                                 <span>{selectedArticle.category}</span>
                             </div>
-                            <h1 className="text-4xl font-bold text-soft-white mb-4">
+                            <h2 className="text-4xl font-bold text-soft-white mb-4">
                                 {selectedArticle.title}
-                            </h1>
+                            </h2>
                             <p className="text-muted-gray text-lg">
                                 {selectedArticle.summary}
                             </p>
@@ -199,11 +202,11 @@ export function SupportContent({ articles }: SupportContentProps): JSX.Element {
                                     {selectedArticle.content.map((block, index) => {
                                         switch (block.type) {
                                             case 'heading_1':
-                                                return <h1 key={index} className="text-3xl font-bold text-soft-white mt-8 mb-4">{block.text}</h1>;
+                                                return <h3 key={index} className="text-3xl font-bold text-soft-white mt-8 mb-4">{block.text}</h3>;
                                             case 'heading_2':
-                                                return <h2 key={index} className="text-2xl font-bold text-soft-white mt-6 mb-3">{block.text}</h2>;
+                                                return <h4 key={index} className="text-2xl font-bold text-soft-white mt-6 mb-3">{block.text}</h4>;
                                             case 'heading_3':
-                                                return <h3 key={index} className="text-xl font-bold text-soft-white mt-4 mb-2">{block.text}</h3>;
+                                                return <h5 key={index} className="text-xl font-bold text-soft-white mt-4 mb-2">{block.text}</h5>;
                                             case 'bulleted_list_item':
                                                 return (
                                                     <ul key={index} className="list-disc list-inside text-muted-gray ml-4">

@@ -25,7 +25,7 @@ interface NewsSectionProps {
  * - "查看更多"按钮跳转到新闻页
  */
 export function NewsSection({ items }: NewsSectionProps): JSX.Element {
-    const { t } = useLocale();
+    const { t, href } = useLocale();
     const displayItems = items.slice(0, 3);
 
     return (
@@ -80,10 +80,8 @@ export function NewsSection({ items }: NewsSectionProps): JSX.Element {
                     transition={{ duration: 0.6, delay: 0.2 }}
                     className="flex justify-center mt-12 md:mt-16"
                 >
-                    <Link href="/news">
-                        <button className="px-8 py-3 rounded-full border border-outline-border bg-card-bg/30 text-soft-white hover:bg-accent/10 hover:border-accent transition-all duration-300 backdrop-blur-sm text-sm md:text-base font-medium">
-                            {t.news.viewAll}
-                        </button>
+                    <Link href={href('/news')} className="px-8 py-3 rounded-full border border-outline-border bg-card-bg/30 text-soft-white hover:bg-accent/10 hover:border-accent transition-all duration-300 backdrop-blur-sm text-sm md:text-base font-medium">
+                        {t.news.viewAll}
                     </Link>
                 </motion.div>
             )}

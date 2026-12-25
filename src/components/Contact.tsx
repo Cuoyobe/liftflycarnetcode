@@ -7,15 +7,6 @@ import { Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
 import { cn } from '@/lib/cn';
 
-/**
- * 预订表单数据结构（历史遗留，当前组件使用扩展字段）
- */
-interface FormData {
-    name: string;    // 姓名
-    email: string;   // 邮箱
-    message: string; // 留言
-}
-
 /** 表单提交状态枚举 */
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
 

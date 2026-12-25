@@ -2,15 +2,21 @@
  * 产品数据结构
  */
 
-export interface Product {
+interface ProductSeries {
     id: string;
     name: string;
     nameEn: string;
+    image: string;
+}
+
+export interface AvailableProduct extends ProductSeries {
+    status: 'available';
+    summary: Record<'zh' | 'en', string>;
     tagline: string;
     taglineEn: string;
     price: string;
-    image: string;
-    video?: string;
+    priceEn: string;
+    priceSuffix?: string;
     highlights: {
         zh: string[];
         en: string[];
@@ -27,14 +33,36 @@ export interface Product {
         description: string;
         descriptionEn: string;
         image: string;
+        imageFit?: 'overhead' | 'cover';
+        imageAlt?: { zh: string; en: string };
         alignment: 'left' | 'right';
+    }[];
+    gallery: {
+        image: string;
+        width: number;
+        height: number;
+        alt: string;
+        altEn: string;
     }[];
 }
 
-/**
- * 涡流-F1 产品数据（两款产品暂用相同文案）
- */
-const vortexF1Data = {
+export type Product = AvailableProduct | (ProductSeries & { status: 'coming-soon' });
+
+export const flightMetrics = { flightTime: 20, maxPayload: 130, maxSpeed: 100 } as const;
+
+export const vortexF1: AvailableProduct = {
+    id: 'vortex-f1-flagship',
+    status: 'available',
+    name: '涡流-F1',
+    nameEn: 'Vortex-F1',
+    summary: {
+        zh: `领飞特（Aerolus）的涡流-F1（Vortex-F1）是一款面向个人娱乐飞行的超轻型电动垂直起降飞行器（eVTOL）。标称续航时间为 ${flightMetrics.flightTime} 分钟，最大载重为 ${flightMetrics.maxPayload} kg，最大速度为 ${flightMetrics.maxSpeed} km/h。`,
+        en: `The Aerolus Vortex-F1 is an ultralight electric vertical takeoff and landing (eVTOL) aircraft for recreational flight. Its listed flight time is ${flightMetrics.flightTime} minutes, maximum payload is ${flightMetrics.maxPayload} kg and maximum speed is ${flightMetrics.maxSpeed} km/h.`,
+    },
+    price: '380000',
+    priceSuffix: '起',
+    priceEn: '$58888',
+    image: '/img/product/vortex-coast.webp',
     tagline: '先于时代的个人低空感官体验',
     taglineEn: 'A personal low-altitude sensory experience ahead of its time.',
     highlights: {
@@ -51,20 +79,20 @@ const vortexF1Data = {
     },
     specs: [
         // 尺寸
-        { label: '长度', labelEn: 'Length', value: '3 m', valueEn: '3 m' },
-        { label: '宽度', labelEn: 'Width', value: '1.8 m', valueEn: '1.8 m' },
+        { label: '长度', labelEn: 'Length', value: '3.5 m', valueEn: '3.5 m' },
+        { label: '宽度', labelEn: 'Width', value: '2.3 m', valueEn: '2.3 m' },
         { label: '高度', labelEn: 'Height', value: '1.3 m', valueEn: '1.3 m' },
         // 性能
-        { label: '续航时间', labelEn: 'Flight Time', value: '20 分钟', valueEn: '20 mins' },
-        { label: '最大速度', labelEn: 'Max Speed', value: '100 km/h', valueEn: '100 km/h' },
+        { label: '续航时间', labelEn: 'Flight Time', value: `${flightMetrics.flightTime} 分钟`, valueEn: `${flightMetrics.flightTime} mins` },
+        { label: '最大速度', labelEn: 'Max Speed', value: `${flightMetrics.maxSpeed} km/h`, valueEn: `${flightMetrics.maxSpeed} km/h` },
         { label: '最大高度', labelEn: 'Max Altitude', value: '500 m / 5 m', valueEn: '500 m / 5 m' },
         // 工作环境
         { label: '工作温度', labelEn: 'Operating Temp', value: '-10°C ~ +55°C', valueEn: '-10°C to +55°C' },
         { label: '抗风等级', labelEn: 'Wind Resistance', value: '6 级', valueEn: 'Level 6' },
         // 重量
         { label: '空机重量', labelEn: 'Empty Weight', value: '115 kg', valueEn: '115 kg' },
-        { label: '最大载重', labelEn: 'Max Payload', value: '100 kg', valueEn: '100 kg' },
-        { label: '最大起飞重量', labelEn: 'Max Takeoff Weight', value: '240 kg', valueEn: '240 kg' }
+        { label: '最大载重', labelEn: 'Max Payload', value: `${flightMetrics.maxPayload} kg`, valueEn: `${flightMetrics.maxPayload} kg` },
+        { label: '最大起飞重量', labelEn: 'Max Takeoff Weight', value: '260 KG', valueEn: '260 KG' }
     ],
     features: [
         {
@@ -96,40 +124,35 @@ const vortexF1Data = {
             titleEn: 'Full-Spectrum Safety',
             description: '主动避障系统、定高机动系统、低电返航系统、多动力失效保护系统……安全系统全满配，飞行才能更安心。',
             descriptionEn: 'Fly with peace of mind. Our comprehensive safety suite includes an Active Obstacle Avoidance System, Altitude-Hold Maneuvering, Low-Battery Return-to-Home, and Multi-Power Failure Protection.',
-            image: '/img/product/safety.webp',
+            image: '/img/product/vortex-safety-top.webp',
+            imageFit: 'overhead',
+            imageAlt: { zh: '涡流-F1 俯视图', en: 'Top view of the Vortex-F1' },
             alignment: 'right' as const
+        }
+    ],
+    gallery: [
+        {
+            image: '/img/product/vortex-flight-03.webp', width: 2043, height: 1154,
+            alt: '蓝色涡流-F1 飞越山林', altEn: 'Blue Vortex-F1 flying over wooded hills'
+        },
+        {
+            image: '/img/product/vortex-flight-01.webp', width: 2048, height: 1152,
+            alt: '仰视飞行中的蓝色涡流-F1', altEn: 'Blue Vortex-F1 in flight seen from below'
+        },
+        {
+            image: '/img/product/vortex-flight-05.webp', width: 2048, height: 1152,
+            alt: '白色涡流-F1 飞过油菜花田', altEn: 'White Vortex-F1 above a field of yellow flowers'
         }
     ]
 };
 
-/**
- * 产品列表 - 2款产品（暂用相同文案）
- */
 export const products: Product[] = [
+    vortexF1,
     {
-        id: 'vortex-f1-flagship',
-        name: '涡流-F1 标准版',
-        nameEn: 'Vortex-F1 Standard Edition',
-        tagline: vortexF1Data.tagline,
-        taglineEn: vortexF1Data.taglineEn,
-        price: '$89,999',
-        image: '/img/product/hero.jpg',
-        video: '/video/bg.mp4',
-        highlights: vortexF1Data.highlights,
-        specs: vortexF1Data.specs,
-        features: vortexF1Data.features
-    },
-    {
-        id: 'vortex-f1-standard',
-        name: '涡流-F1 标准版',
-        nameEn: 'Vortex-F1 Standard Edition',
-        tagline: vortexF1Data.tagline,
-        taglineEn: vortexF1Data.taglineEn,
-        price: '$89,999',
-        image: '/img/product/hero.jpg',
-        video: '/video/bg.mp4',
-        highlights: vortexF1Data.highlights,
-        specs: vortexF1Data.specs,
-        features: vortexF1Data.features
+        id: 'traveler',
+        status: 'coming-soon',
+        name: '旅行者',
+        nameEn: 'Traveler',
+        image: '/img/product/traveler-teaser.webp'
     }
 ];
